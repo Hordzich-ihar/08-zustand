@@ -1,0 +1,58 @@
+import axios from 'axios';
+import type { Note, NoteCreation, NoteTag } from '../types/note';
+
+export interface FetchNotesResponse {
+  notes: Note[];
+  totalPages: number;
+}
+
+const baseUrl = 'https://notehub-public.goit.study/api';
+
+const token = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
+
+const noteOptions = {
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  },
+};
+
+axios.defaults.baseURL = baseUrl;
+
+export async function fetchNotes(
+  search?: string,
+  page?: number,
+  tag?: NoteTag,
+): Promise<FetchNotesResponse> {
+  const params: Record<string, unknown> = {
+    search,
+    page,
+    perPage: 12,
+  };
+
+  if (tag) {
+    params.tag = tag;
+  }
+
+  const response = await axios.get<FetchNotesResponse>('/notes', {
+    params,
+    ...noteOptions,
+  });
+  return response.data;
+}
+
+export async function createNote(note: NoteCreation): Promise<Note> {
+  const response = await axios.post<Note>('/notes', note, noteOptions);
+  return response.data;
+}
+
+export async function deleteNote(noteId: string): Promise<Note> {
+  const response = await axios.delete<Note>(`/notes/${noteId}`, noteOptions);
+  return response.data;
+}
+
+export async function fetchNoteById(noteId: string): Promise<Note> {
+  const response = await axios.get<Note>(`/notes/${noteId}`, noteOptions);
+  return response.data;
+}
